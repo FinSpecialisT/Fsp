@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FIN SPECIALIST</title>
+<style>
+    body { font-family: Arial, sans-serif; background:#111; color:white; margin:0; padding:20px; }
+    h2 { margin-top:30px; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+
+    .box {
+        background:#1c1c1c;
+        border:1px solid #333;
+        padding:10px;
+        border-radius:12px;
+        text-align:center;
+        transition:0.15s;
+    }
+    .box:hover { transform:scale(1.03); }
+
+    img {
+        width:100%; 
+        border-radius:10px; 
+        height:150px; 
+        object-fit:cover;
+        background:#000;
+    }
+
+    button {
+        background:#444;
+        color:white;
+        padding:8px 12px;
+        border:none;
+        border-radius:8px;
+        margin-top:8px;
+        width:100%;
+        transition:0.15s;
+    }
+    button:hover { background:#666; transform:scale(1.02); }
+
+    select {
+        width:100%;
+        padding:6px;
+        border-radius:6px;
+        margin-top:6px;
+        background:#222;
+        color:white;
+        border:1px solid #444;
+    }
+
+    #cart {
+        margin-top:20px;
+        background:#181818;
+        border:1px solid #333;
+        padding:12px;
+        border-radius:12px;
+    }
+
+    .cart-item {
+        display:flex;
+        justify-content:space-between;
+        margin-bottom:6px;
+    }
+
+    .remove-btn {
+        background:#b30000;
+        padding:4px 10px;
+        border-radius:6px;
+    }
+
+    .sticker {
+        background:#1c1c1c;
+        border:1px dashed #555;
+        padding:10px;
+        border-radius:12px;
+        text-align:center;
+    }
+
+</style>
+</head>
+<body>
+
+<h1>FIN SPECIALIST</h1>
+
+<!-- ====================================================== -->
+<!-- LAYOUT A (IKAN – ADA HARGA REMAJA / DEWASA) -->
+<!-- ====================================================== -->
+<h2>📌 Ikan</h2>
+
+<div class="grid" id="fishGrid"></div>
+
+<!-- ====================================================== -->
+<!-- LAYOUT B (STIKER – TIDAK ADA HARGA) -->
+<!-- ====================================================== -->
+<h2>📌 Stiker (Tidak bisa dibeli)</h2>
+
+<div class="grid" id="stickerGrid"></div>
+
+
+<!-- ====================================================== -->
+<!-- KERANJANG -->
+<!-- ====================================================== -->
+<div id="cart">
+    <h2>🛒 Keranjang</h2>
+    <div id="cartList"></div>
+    <h3>Total: <span id="totalPrice">0</span></h3>
+</div>
+
+
+<script>
+// ======================================================
+// DATA IKAN DENGAN RANGE HARGA (anti error, aman)
+// ======================================================
+const fishData = [
+    { name:"Molly Electric", img:"img/molly.jpg", remaja:1000, dewasa:20000 },
+    { name:"Guppy Dragon", img:"img/guppy.jpg", remaja:2000, dewasa:15000 },
+    { name:"Platy Sunset", img:"img/platy.jpg", remaja:1500, dewasa:18000 }
+];
+
+// ======================================================
+// DATA STIKER (NON-HARGA, TIDAK BISA DIBELI)
+// ======================================================
+const stickerData = [
+    { name:"SERIES A", img:"img/stikerA.jpg" },
+    { name:"SERIES B", img:"img/stikerB.jpg" },
+    { name:"SERIES C", img:"img/stikerC.jpg" }
+];
+
+
+// ======================================================
+// RENDER IKAN
+// ======================================================
+const fishGrid = document.getElementById("fishGrid");
+
+fishData.forEach((f, index) => {
+    const box = document.createElement("div");
+    box.className = "box";
+
+    box.innerHTML = `
+        <img src="${f.img}" alt="${f.name}">
+        <h3>${f.name}</h3>
+        
+        <select id="type-${index}">
+            <option value="">Pilih ukuran</option>
+            <option value="remaja">Remaja - Rp ${f.remaja}</option>
+            <option value="dewasa">Dewasa - Rp ${f.dewasa}</option>
+        </select>
+
+        <button onclick="addToCart(${index})">Tambah</button>
+    `;
+
+    fishGrid.appendChild(box);
+});
+
+
+// ======================================================
+// RENDER STIKER
+// ======================================================
+const stickerGrid = document.getElementById("stickerGrid");
+
+stickerData.forEach((s) => {
+    const box = document.createElement("div");
+    box.className = "sticker";
+
+    box.innerHTML = `
+        <img src="${s.img}" alt="${s.name}">
+        <h3>${s.name}</h3>
+        <p style="opacity:0.6;font-size:13px;">Tidak dapat dibeli</p>
+    `;
+    stickerGrid.appendChild(box);
+});
+
+
+// ======================================================
+// KERANJANG
+// ======================================================
+let cart = [];
+
+function addToCart(index) {
+    const type = document.getElementById(`type-${index}`).value;
+    const fish = fishData[index];
+
+    if (!type) {
+        alert("Pilih ukuran dulu.");
+        return;
+    }
+
+    const price = type === "remaja" ? fish.remaja : fish.dewasa;
+
+    cart.push({
+        name: fish.name + " (" + type + ")",
+        price: price
+    });
+
+    updateCart();
+}
+
+function updateCart() {
+    const cartList = document.getElementById("cartList");
+    cartList.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach((item, i) => {
+        total += item.price;
+
+        cartList.innerHTML += `
+            <div class="cart-item">
+                <span>${item.name} - Rp ${item.price}</span>
+                <button class="remove-btn" onclick="removeItem(${i})">X</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("totalPrice").textContent = total;
+}
+
+function removeItem(i) {
+    cart.splice(i, 1);
+    updateCart();
+}
+
+</script>
+
+</body>
+</html>
